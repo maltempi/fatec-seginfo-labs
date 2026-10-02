@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab SQL Injection</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      max-width: 640px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    form, #resultado {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+    label { display: block; margin-top: 12px; }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      box-sizing: border-box;
+      font-family: monospace;
+    }
+    button { margin-top: 16px; padding: 8px 20px; cursor: pointer; }
+    #resultado { margin-top: 20px; }
+    .sucesso { border-left: 6px solid #2e7d32; }
+    .falha { border-left: 6px solid #c62828; }
+    pre {
+      background: #272822;
+      color: #f8f8f2;
+      padding: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <h1>Login</h1>
+
+  <form id="form-login">
+    <label>
+      Usuário
+      <input id="login" autocomplete="off">
+    </label>
+    <label>
+      Senha
+      <!-- type="text" de propósito, para enxergarmos o que está sendo enviado -->
+      <input id="senha" type="text" autocomplete="off">
+    </label>
+    <button type="submit">Entrar</button>
+  </form>
+
+  <div id="resultado" hidden></div>
+
+  <script>
+    const form = document.getElementById("form-login");
+    const resultado = document.getElementById("resultado");
+
+    form.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+
+      const resposta = await fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          login: document.getElementById("login").value,
+          senha: document.getElementById("senha").value
+        })
+      });
+      const dados = await resposta.json();
+
+      // textContent (e não innerHTML) para não interpretar HTML vindo do servidor.
+      resultado.replaceChildren();
+      adicionar("p", "Servidor: " + dados.servidor);
+      adicionar("h2", dados.mensagem);
+      if (dados.sql) {
+        adicionar("p", "SQL executado:");
+        adicionar("pre", dados.sql);
+      }
+      if (dados.parametros) {
+        adicionar("p", "Parâmetros enviados separadamente:");
+        adicionar("pre", JSON.stringify(dados.parametros));
+      }
+      if (dados.erro) {
+        adicionar("p", "Erro do banco:");
+        adicionar("pre", dados.erro);
+      }
+
+      resultado.className = dados.sucesso ? "sucesso" : "falha";
+      resultado.hidden = false;
+    });
+
+    function adicionar(tag, texto) {
+      const elemento = document.createElement(tag);
+      elemento.textContent = texto;
+      resultado.appendChild(elemento);
+    }
+  </script>
+</body>
+</html>

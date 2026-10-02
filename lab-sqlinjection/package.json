@@ -1,0 +1,20 @@
+{
+  "name": "lab-sqlinjection",
+  "version": "1.0.0",
+  "description": "Laboratório de SQL Injection: servidor vulnerável, servidor com SQL parametrizado e servidor com ORM",
+  "license": "MIT",
+  "author": "Thiago Maltempi",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "vulneravel": "node server-com-vulnerabilidade.js",
+    "seguro": "node server-sem-vulnerabilidade.js",
+    "orm": "node server-com-orm.js"
+  },
+  "dependencies": {
+    "sequelize": "^6.37.7",
+    "sqlite3": "^5.1.7"
+  }
+}
