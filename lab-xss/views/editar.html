@@ -1,0 +1,11 @@
+<div class="card">
+  <h2>Editar meu perfil ({{nome}})</h2>
+  <p class="aviso">Você pode usar HTML para personalizar sua página (cores, imagens...).
+    Foi exatamente essa liberdade que abriu a porta para o ataque do Samy.</p>
+  <form method="POST" action="/editar">
+    <label>Sobre:</label>
+    <textarea name="sobre" rows="6">{{sobre}}</textarea>
+    <br>
+    <button type="submit">Salvar</button>
+  </form>
+</div>

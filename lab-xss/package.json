@@ -1,0 +1,16 @@
+{
+  "name": "lab-xss",
+  "version": "1.0.0",
+  "description": "Laboratório de XSS: réplica didática do worm de Samy Kamkar (Myspace, 2005) em uma mini rede social",
+  "license": "MIT",
+  "author": "Thiago Maltempi",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "vulneravel": "node server.js",
+    "protegido": "node -e \"process.env.SAFE='1';require('./server.js')\""
+  }
+}

